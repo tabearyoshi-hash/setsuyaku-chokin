@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v0.22</title>
+<title>節約貯金 v0.23</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f7f4;color:#1c2a22}
 header{padding:20px 16px 8px}h1{margin:0;font-size:22px} .sub{color:#5b6b60;font-size:13px;margin-top:4px}
@@ -64,7 +64,7 @@ small{color:#667}
 </style>
 </head>
 <body>
-<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.22）</div></header>
+<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.23）</div></header>
 <div id="storageBanner">⚠️ 保存できません。この画面を閉じると記録が消えます（Safariで開き直してください）</div>
 <div id="msg" class="msg"></div>
 
@@ -120,7 +120,7 @@ small{color:#667}
 </section>
 
 <section class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b>履歴</b><small id="count"></small></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>履歴</b><select id="historySortSel" style="font-size:12px;color:#5b6b60"><option value="new">新しい順</option><option value="old">古い順</option><option value="amountDesc">金額の大きい順</option><option value="amountAsc">金額の小さい順</option></select><small id="count"></small></div>
   <input id="historySearch" placeholder="メモ・カテゴリで検索" autocomplete="off" style="margin-top:8px">
   <div class="catchips" id="historySignChips" style="margin-top:8px"></div>
   <div id="list"></div>
@@ -150,7 +150,7 @@ small{color:#667}
   <button id="importBtn" class="ghost" type="button" style="width:100%;margin-top:8px">読み込む</button>
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.22 ・ アプリ更新日：2026-12-01</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.23 ・ アプリ更新日：2026-12-02</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -302,6 +302,18 @@ let historyQuery=''; let historySign='all';
 // カテゴリ別内訳の並び順（'net'＝差し引きの大きい順・既定、'minus'＝支出の多い順、'plus'＝節約の多い順）。
 // 表示だけの状態で、保存しない（開き直すと既定に戻る。月切り替えと同じ扱い）。
 let catSort='net';
+// 履歴の並び順：表示だけの並び替えで、保存データの形は変えない。
+// 'new'＝新しい順（既定）、'old'＝古い順、'amountDesc'＝金額の大きい順、'amountAsc'＝金額の小さい順。
+// 金額の並びは絶対値で比べる（＋も－も「大きさ」で並ぶ）。同額・同時刻は新しい記録を先にする。
+let historySort='new';
+function sortHistory(items, sort){
+  const s=(sort==='old'||sort==='amountDesc'||sort==='amountAsc')?sort:'new';
+  const arr=[...items];
+  if(s==='old') return arr.sort((a,b)=>a.ts-b.ts);
+  if(s==='amountDesc') return arr.sort((a,b)=>(Math.abs(b.amount)-Math.abs(a.amount))||(b.ts-a.ts));
+  if(s==='amountAsc') return arr.sort((a,b)=>(Math.abs(a.amount)-Math.abs(b.amount))||(b.ts-a.ts));
+  return arr.sort((a,b)=>b.ts-a.ts);
+}
 function filterHistory(items, query, sign){
   const q=String(query||'').trim().toLowerCase();
   return items.filter(i=>{
@@ -385,7 +397,7 @@ function render(){
     cb.appendChild(s);
   }
   const list=document.getElementById('list'); list.innerHTML='';
-  const sorted=[...state.items].sort((a,b)=>b.ts-a.ts);
+  const sorted=sortHistory(state.items, historySort);
   const shown=filterHistory(sorted, historyQuery, historySign);
   const filtering=historyQuery.trim()!==''||historySign!=='all';
   document.getElementById('empty').style.display=sorted.length?'none':'block';
@@ -524,6 +536,10 @@ document.getElementById('dateYday').onclick=()=>{const d=new Date(); d.setDate(d
 document.getElementById('memo').addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('addBtn').click();}});
 // 履歴の検索・絞り込み：入力のたびに表示だけを絞り込む（保存はしない）。
 document.getElementById('historySearch').addEventListener('input',e=>{historyQuery=e.target.value; render();});
+// 履歴の並び替え：選んだ順に表示だけを並べ直す（保存はしない）。
+const historySortSel=document.getElementById('historySortSel');
+historySortSel.value=historySort;
+historySortSel.onchange=function(){historySort=historySortSel.value; render();};
 storageLoad(); document.getElementById('dateInput').value=toDateStr(new Date()); buildPad(); buildCatChips(); buildHistorySignChips(); buildSettings(); applySettings(); updateSignUI(); render(); updateWidgetSavedAt(); switchView(state.startTab==='add'?'add':'home');
 // ウィジェットからの深いリンク（?widget=1）：設定タブのウィジェット欄を開き、
 // 保存ボタンを目立たせて「タップ1回で最新の合計を保存できる」状態にする。
@@ -539,7 +555,7 @@ if(widgetFromLink){
   showMsg('ウィジェットから開きました。「📱 ウィジェット用ファイルを保存」をタップすると最新の合計を保存できます',true);
 }
 // expose for local verification
-window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
+window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
 </script>
 </body>
 </html>
