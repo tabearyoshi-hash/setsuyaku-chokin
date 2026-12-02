@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v0.23</title>
+<title>節約貯金 v0.24</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f7f4;color:#1c2a22}
 header{padding:20px 16px 8px}h1{margin:0;font-size:22px} .sub{color:#5b6b60;font-size:13px;margin-top:4px}
@@ -64,7 +64,7 @@ small{color:#667}
 </style>
 </head>
 <body>
-<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.23）</div></header>
+<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.24）</div></header>
 <div id="storageBanner">⚠️ 保存できません。この画面を閉じると記録が消えます（Safariで開き直してください）</div>
 <div id="msg" class="msg"></div>
 
@@ -93,7 +93,7 @@ small{color:#667}
   <div style="text-align:center"><button type="button" id="monthNow" class="ghost" style="display:none;font-size:13px;padding:6px 12px;margin-top:6px">今月に戻る</button></div>
   <div class="stats" id="statsGrid" style="margin-top:10px">
     <div class="stat">今日<b id="todayTotal">¥0</b></div>
-    <div class="stat"><span id="monthStatLabel">今月</span><b id="monthTotal">¥0</b><div id="monthDiff" style="font-size:12px;margin-top:2px"></div><div id="monthCount" style="font-size:12px;margin-top:2px;color:#5b6b60"></div></div>
+    <div class="stat"><span id="monthStatLabel">今月</span><b id="monthTotal">¥0</b><div id="monthDiff" style="font-size:12px;margin-top:2px"></div><div id="monthCount" style="font-size:12px;margin-top:2px;color:#5b6b60"></div><div id="largestMinus" style="font-size:12px;margin-top:2px;color:#c0392b"></div></div>
     <div class="stat">＋ 合計<b id="plusTotal">¥0</b></div>
     <div class="stat">－ 合計<b id="minusTotal">¥0</b></div>
   </div>
@@ -150,7 +150,7 @@ small{color:#667}
   <button id="importBtn" class="ghost" type="button" style="width:100%;margin-top:8px">読み込む</button>
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.23 ・ アプリ更新日：2026-12-02</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.24 ・ アプリ更新日：2026-12-03</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -244,6 +244,22 @@ function monthDiff(vm){
 function monthRecordCount(vm){
   const items=state.items.filter(i=>{const d=new Date(i.ts); return d.getFullYear()===vm.y&&d.getMonth()===vm.m;});
   return {total:items.length, plus:items.filter(i=>i.amount>0).length, minus:items.filter(i=>i.amount<0).length};
+}
+// 表示中の月でいちばん大きな出費（－の記録1件）。
+// 金額の絶対値が最大のものを返す。同額なら新しい記録が先になる。
+// －の記録が1つもない月は null（行は出さない）。
+// vm がなければ今月。表示だけの集計で、保存データの形は変えない。
+function largestMinus(vm){
+  const now=new Date();
+  const y=vm?vm.y:now.getFullYear(), m=vm?vm.m:now.getMonth();
+  let best=null;
+  state.items.forEach(i=>{
+    const d=new Date(i.ts);
+    if(d.getFullYear()!==y||d.getMonth()!==m) return;
+    if(!(i.amount<0)) return;
+    if(!best||Math.abs(i.amount)>Math.abs(best.amount)||(Math.abs(i.amount)===Math.abs(best.amount)&&i.ts>best.ts)) best=i;
+  });
+  return best;
 }
 // カテゴリ別の月予算：その月の贅沢・無駄遣い（－の合計の絶対値）に対する上限。
 // budget が正の数でなければ上限なし（null を返す）。表示だけの集計で、保存データの形は変えない。
@@ -351,7 +367,17 @@ function render(){
   const mc=monthRecordCount(viewMonth);
   const mce=document.getElementById('monthCount');
   mce.textContent=mc.total>0?(mc.total+'件の記録（＋'+mc.plus+'件・－'+mc.minus+'件）'):'';
-  document.getElementById('monthLabel').textContent=viewMonth.y+'年'+(viewMonth.m+1)+'月';
+  // いちばん大きな出費：表示中の月で金額の絶対値が最大の－の記録1件。
+  // －の記録がない月は行を出さない（空の月に「なし」と出て紛らわしくならないようにする）。
+  const lm=largestMinus(viewMonth);
+  const lme=document.getElementById('largestMinus');
+  if(lm){
+    const d=new Date(lm.ts);
+    const title=lm.memo||lm.category||'贅沢・無駄遣い';
+    lme.textContent='いちばん大きな出費：'+title+' '+yen(lm.amount)+'（'+(d.getMonth()+1)+'/'+d.getDate()+'）';
+  } else {
+    lme.textContent='';
+  }  document.getElementById('monthLabel').textContent=viewMonth.y+'年'+(viewMonth.m+1)+'月';
   document.getElementById('monthNext').disabled=isCurrentViewMonth();
   document.getElementById('monthNow').style.display=isCurrentViewMonth()?'none':'inline-block';
   document.getElementById('plusTotal').textContent=yen(state.items.filter(i=>i.amount>0).reduce((a,i)=>a+i.amount,0));
@@ -555,7 +581,7 @@ if(widgetFromLink){
   showMsg('ウィジェットから開きました。「📱 ウィジェット用ファイルを保存」をタップすると最新の合計を保存できます',true);
 }
 // expose for local verification
-window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
+window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
 </script>
 </body>
 </html>
