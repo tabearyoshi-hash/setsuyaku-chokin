@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v0.31</title>
+<title>節約貯金 v0.32</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f7f4;color:#1c2a22}
 header{padding:20px 16px 8px}h1{margin:0;font-size:22px} .sub{color:#5b6b60;font-size:13px;margin-top:4px}
@@ -64,7 +64,7 @@ small{color:#667}
 </style>
 </head>
 <body>
-<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.31）</div></header>
+<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.32）</div></header>
 <div id="storageBanner">⚠️ 保存できません。この画面を閉じると記録が消えます（Safariで開き直してください）</div>
 <div id="msg" class="msg"></div>
 
@@ -93,7 +93,7 @@ small{color:#667}
   <div style="text-align:center"><button type="button" id="monthNow" class="ghost" style="display:none;font-size:13px;padding:6px 12px;margin-top:6px">今月に戻る</button></div>
   <div class="stats" id="statsGrid" style="margin-top:10px">
     <div class="stat">今日<b id="todayTotal">¥0</b></div>
-    <div class="stat"><span id="monthStatLabel">今月</span><b id="monthTotal">¥0</b><div id="monthDiff" style="font-size:12px;margin-top:2px"></div><div id="monthCount" style="font-size:12px;margin-top:2px;color:#5b6b60"></div><div id="largestMinus" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="largestPlus" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="biggestSpendDay" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="plusPace" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="minusPace" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="goalPace" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="goalDate" style="font-size:12px;margin-top:2px;color:var(--main)"></div></div>
+    <div class="stat"><span id="monthStatLabel">今月</span><b id="monthTotal">¥0</b><div id="monthDiff" style="font-size:12px;margin-top:2px"></div><div id="monthCount" style="font-size:12px;margin-top:2px;color:#5b6b60"></div><div id="largestMinus" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="largestPlus" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="biggestSpendDay" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="plusPace" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="minusPace" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="netPace" style="font-size:12px;margin-top:2px"></div><div id="goalPace" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="goalDate" style="font-size:12px;margin-top:2px;color:var(--main)"></div></div>
     <div class="stat">＋ 合計<b id="plusTotal">¥0</b></div>
     <div class="stat">－ 合計<b id="minusTotal">¥0</b></div>
   </div>
@@ -151,7 +151,7 @@ small{color:#667}
   <button id="importBtn" class="ghost" type="button" style="width:100%;margin-top:8px">読み込む</button>
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.31 ・ アプリ更新日：2026-12-09</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.32 ・ アプリ更新日：2026-12-10</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -334,6 +334,25 @@ function minusPace(vm, now){
     if(i.amount<0) total+=Math.abs(i.amount);
   });
   if(!(total>0)) return null;
+  const isCurrentMonth=(y===n.getFullYear()&&m===n.getMonth());
+  const days=isCurrentMonth?n.getDate():new Date(y, m+1, 0).getDate();
+  return {total:total, days:days, pace:Math.round(total/days)};
+}
+// 今月の差し引きペース：表示中の月の＋と－を差し引いた合計（純額）を、その月の経過日数で割った1日あたりの平均。
+// plusPace（節約ペース）と minusPace（支出ペース）の2つを1つにまとめたもの。＋だけ・－だけでは分からない「今月は結局1日あたりどれくらい貯まっているか」が分かる。
+// 今月は今日までの日数（今日を含む）、過去の月はその月の日数全部で割る。
+// その月に記録が1つもない月は null（行は出さない。空は隠す流儀）。記録はあるが差し引きがちょうど0の月は pace 0 で行を出す（プラマイゼロのペースも分かるようにする）。
+// now はテスト用の「今日」（省略時は new Date()）。表示だけの集計で、保存データの形は変えない。
+function netPace(vm, now){
+  const n=now||new Date();
+  const y=vm?vm.y:n.getFullYear(), m=vm?vm.m:n.getMonth();
+  let total=0, count=0;
+  state.items.forEach(i=>{
+    const d=new Date(i.ts);
+    if(d.getFullYear()!==y||d.getMonth()!==m) return;
+    total+=i.amount; count++;
+  });
+  if(!count) return null;
   const isCurrentMonth=(y===n.getFullYear()&&m===n.getMonth());
   const days=isCurrentMonth?n.getDate():new Date(y, m+1, 0).getDate();
   return {total:total, days:days, pace:Math.round(total/days)};
@@ -527,6 +546,16 @@ function render(){
   const mp=minusPace(viewMonth);
   const mpe=document.getElementById('minusPace');
   mpe.textContent=mp?('支出ペース：1日あたり -'+yen(mp.pace)+'（'+mp.days+'日分）'):'';
+  // 差し引きペース：＋と－を差し引いた純額の1日あたりの平均。節約ペース・支出ペースと対になる表示。
+  // 記録が1つもない月は行を出さない（空は隠す流儀。plusPace と同じ）。＋側なら緑、－側なら赤で出す（色の意味は画面全体で共通）。
+  const np=netPace(viewMonth);
+  const npe=document.getElementById('netPace');
+  if(np){
+    npe.textContent='差し引きペース：1日あたり '+(np.pace>=0?'+':'')+yen(np.pace)+'（'+np.days+'日分）';
+    npe.style.color=np.pace>=0?'var(--main)':'#c0392b';
+  } else {
+    npe.textContent='';
+  }
   // 目標ペース：今月中に目標まであと1日あたりいくら貯めればいいか。plusPace（実績）と対になる表示。
   // 目標未設定・達成済み・過去の月は行を出さない（空は隠す流儀。plusPace と同じ）。
   const gp=goalPace(viewMonth);
@@ -748,7 +777,7 @@ if(widgetFromLink){
   showMsg('ウィジェットから開きました。「📱 ウィジェット用ファイルを保存」をタップすると最新の合計を保存できます',true);
 }
 // expose for local verification
-window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, plusPace, minusPace, goalPace, goalDate, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
+window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, plusPace, minusPace, netPace, goalPace, goalDate, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
 </script>
 </body>
 </html>
