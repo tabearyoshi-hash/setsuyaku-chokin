@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v0.36</title>
+<title>節約貯金 v0.37</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f7f4;color:#1c2a22}
 header{padding:20px 16px 8px}h1{margin:0;font-size:22px} .sub{color:#5b6b60;font-size:13px;margin-top:4px}
@@ -64,7 +64,7 @@ small{color:#667}
 </style>
 </head>
 <body>
-<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.36）</div></header>
+<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.37）</div></header>
 <div id="storageBanner">⚠️ 保存できません。この画面を閉じると記録が消えます（Safariで開き直してください）</div>
 <div id="msg" class="msg"></div>
 
@@ -151,7 +151,7 @@ small{color:#667}
   <button id="importBtn" class="ghost" type="button" style="width:100%;margin-top:8px">読み込む</button>
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.36 ・ アプリ更新日：2026-12-14</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.37 ・ アプリ更新日：2026-12-15</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -412,6 +412,22 @@ function categoryMonthDiff(category, vm){
   });
   if(!prevCount) return null;
   return {cur:cur, prev:prev, diff:cur-prev};
+}
+// カテゴリ別の月末見込み：そのカテゴリの差し引きペースのまま月末まで進んだら、そのカテゴリの今月の差し引き合計がいくらになるかの目安（v0.37）。
+// monthEndForecast（全体の月末見込み）のカテゴリ版。差し引きを経過日数で割り、月の日数全部に引き延ばす（丸め前のペースで計算し、最後に四捨五入）。
+// 今月だけが対象（過去の月は終わっていて見込みではなく実績のため出さない。monthEndForecast と同じ境界）。
+// 差し引き0のカテゴリも見込み0で返す（行自体はカテゴリの記録があるときだけ出る。categoryPace と同じ境界）。
+// total が数でなければ null。now はテスト用の「今日」（省略時は new Date()）。表示だけの集計で、保存データの形は変えない。
+function categoryMonthEndForecast(total, vm, now){
+  if(total==null) return null;
+  const t=Number(total);
+  if(!isFinite(t)) return null;
+  const n=now||new Date();
+  const y=vm?vm.y:n.getFullYear(), m=vm?vm.m:n.getMonth();
+  if(!(y===n.getFullYear()&&m===n.getMonth())) return null;
+  const days=n.getDate();
+  const daysInMonth=new Date(y, m+1, 0).getDate();
+  return {total:t, days:days, daysInMonth:daysInMonth, forecast:Math.round(t/days*daysInMonth)};
 }
 // 月末見込み：今月の差し引きペースのまま月末まで進んだら、今月の差し引き合計がいくらになるかの目安（v0.35）。
 // netPace の純額を経過日数で割り、月の日数全部に引き延ばす（丸め前のペースで計算し、最後に四捨五入）。
@@ -688,6 +704,14 @@ function render(){
         else { dl.textContent='前の月と同じ'; dl.style.color='#5b6b60'; }
         right.appendChild(dl);
       }
+      // カテゴリ別の月末見込み：今月だけ出す（全体の月末見込みと同じ文言・色）。
+      const cf=categoryMonthEndForecast(r.total, viewMonth);
+      if(cf){
+        const fl=document.createElement('div'); fl.className='meta';
+        fl.textContent='月末見込み '+(cf.forecast>=0?'+':'')+yen(cf.forecast);
+        fl.style.color=cf.forecast>=0?'var(--main)':'#c0392b';
+        right.appendChild(fl);
+      }
       const bs=budgetStatus(Math.abs(r.minus), CATEGORIES.includes(r.category)&&(state.budgets?state.budgets[r.category]:undefined));
       if(bs){
         const bl=document.createElement('div'); bl.className='meta';
@@ -872,7 +896,7 @@ if(widgetFromLink){
   showMsg('ウィジェットから開きました。「📱 ウィジェット用ファイルを保存」をタップすると最新の合計を保存できます',true);
 }
 // expose for local verification
-window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, monthEndForecast, goalPace, goalDate, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
+window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, categoryMonthEndForecast, monthEndForecast, goalPace, goalDate, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
 </script>
 </body>
 </html>
