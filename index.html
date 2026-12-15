@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v0.37</title>
+<title>節約貯金 v0.38</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f7f4;color:#1c2a22}
 header{padding:20px 16px 8px}h1{margin:0;font-size:22px} .sub{color:#5b6b60;font-size:13px;margin-top:4px}
@@ -30,7 +30,7 @@ label{font-size:13px;color:#5b6b60;display:block;margin:10px 0 6px}
 #storageBanner{display:none;margin:12px 16px;padding:10px 12px;border-radius:12px;background:#fdecec;color:#7a1f1f;font-size:14px}
 .item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1ee}.item:last-child{border-bottom:0}
 .amt{font-weight:800;white-space:nowrap}.amt.p{color:var(--main)}.amt.m{color:#c0392b}
-.meta{font-size:12px;color:#778}.del{background:#f3f3f3;padding:6px 10px;font-size:13px}
+.meta{font-size:12px;color:#778}.del{background:#f3f3f3;padding:6px 8px;font-size:13px;white-space:nowrap}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7faf7;border-radius:12px;padding:10px}.stat b{font-size:18px;display:block}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pad button{padding:14px 8px;font-size:17px;background:#eef6f0;color:#0f7a3d;border:1px solid #cfe6d6}
@@ -64,7 +64,7 @@ small{color:#667}
 </style>
 </head>
 <body>
-<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.37）</div></header>
+<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.38）</div></header>
 <div id="storageBanner">⚠️ 保存できません。この画面を閉じると記録が消えます（Safariで開き直してください）</div>
 <div id="msg" class="msg"></div>
 
@@ -151,7 +151,7 @@ small{color:#667}
   <button id="importBtn" class="ghost" type="button" style="width:100%;margin-top:8px">読み込む</button>
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.37 ・ アプリ更新日：2026-12-15</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.38 ・ アプリ更新日：2026-12-16</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -748,17 +748,45 @@ function render(){
     const title=document.createElement('div'); title.textContent=it.memo||(it.amount>=0?'節約・我慢':'贅沢・無駄遣い');
     const meta=document.createElement('div'); meta.className='meta'; meta.textContent=fmtDate(it.ts)+(it.category?' ・ '+it.category:'');
     left.appendChild(title); left.appendChild(meta);
-    const right=document.createElement('div'); right.style.display='flex'; right.style.gap='8px'; right.style.alignItems='center';
+    const right=document.createElement('div'); right.style.display='flex'; right.style.gap='6px'; right.style.alignItems='center';
     const amt=document.createElement('span'); amt.className='amt '+(it.amount>=0?'p':'m'); amt.textContent=(it.amount>=0?'+':'')+yen(it.amount).replace('-¥','-¥');
     // yen already includes sign for negative; for positive add +
     amt.textContent=it.amount>=0?('+'+yen(it.amount)):yen(it.amount);
     const del=document.createElement('button'); del.className='del'; del.textContent='削除'; del.onclick=()=>{state.items=state.items.filter(x=>x.id!==it.id); if(editingId===it.id) cancelEdit(); const ok=storageSave(); render(); showMsg(ok?'削除しました':'削除しました（保存はできませんでした）',ok);};
     const edit=document.createElement('button'); edit.className='del'; edit.textContent='編集'; edit.onclick=()=>{startEdit(it);};
-    right.appendChild(amt); right.appendChild(edit); right.appendChild(del); div.appendChild(left); div.appendChild(right); list.appendChild(div);
+    const repeat=document.createElement('button'); repeat.className='del'; repeat.textContent='もう一度'; repeat.onclick=()=>{startRepeat(it);};
+    right.appendChild(amt); right.appendChild(edit); right.appendChild(del); right.appendChild(repeat); div.appendChild(left); div.appendChild(right); list.appendChild(div);
   });
   buildMemoChips();
 }
 function startEdit(it){editingId=it.id; document.getElementById('amount').value=(it.amount<0?'-':'')+Math.abs(it.amount).toLocaleString('ja-JP'); updateSignUI(); document.getElementById('memo').value=it.memo||''; selectedCategory=it.category||''; buildCatChips(); document.getElementById('dateInput').value=toDateStr(new Date(it.ts)); document.getElementById('editNote').style.display='block'; document.getElementById('cancelEdit').style.display='block'; document.getElementById('addBtn').textContent='更新する'; switchView('add'); showMsg('編集中：内容を直して「更新する」を押してください',true);}
+// もう一度記録（v0.38）：履歴の記録から、金額・メモ・カテゴリだけを新しい記録の下書きとして写す。
+// 日付は元の日付ではなく今日にする（同じ我慢・贅沢を今日もう一度、という使い方のため）。
+// id と ts は写さない。金額が0・数でない記録は写せないので null。保存データの形は変えない。
+function repeatDraft(it, nowMs){
+  if(!it) return null;
+  const amount=Math.round(Number(it.amount));
+  if(!isFinite(amount)||amount===0) return null;
+  const now=new Date(nowMs==null?Date.now():nowMs);
+  if(isNaN(now.getTime())) return null;
+  return {amount:amount, memo:String(it.memo||''), category:String(it.category||''), dateStr:toDateStr(now)};
+}
+// 「もう一度」を押したら入力欄へ写すだけ。押しただけでは記録せず、
+// 金額や日付を直してから「記録する」を押してもらう（誤タップで二重記録しないため）。
+// 編集中だった場合は編集をやめて新規の下書きにする（元の記録は書き換えない）。
+function startRepeat(it){
+  const d=repeatDraft(it);
+  if(!d){showMsg('この記録は写せませんでした',false); return;}
+  editingId=null;
+  document.getElementById('editNote').style.display='none';
+  document.getElementById('cancelEdit').style.display='none';
+  document.getElementById('amount').value=(d.amount<0?'-':'')+Math.abs(d.amount).toLocaleString('ja-JP');
+  document.getElementById('memo').value=d.memo;
+  selectedCategory=d.category; buildCatChips();
+  document.getElementById('dateInput').value=d.dateStr;
+  updateSignUI(); switchView('add');
+  showMsg('もう一度：内容をコピーしました（日付は今日）。確認して「記録する」を押してください',true);
+}
 function cancelEdit(){editingId=null; document.getElementById('editNote').style.display='none'; document.getElementById('cancelEdit').style.display='none'; document.getElementById('amount').value=''; document.getElementById('memo').value=''; selectedCategory=''; buildCatChips(); document.getElementById('dateInput').value=toDateStr(new Date()); updateSignUI();}
 function currentAmt(){const v=parseAmount(document.getElementById('amount').value); return isNaN(v)?0:v;}
 function setAmt(n){const el=document.getElementById('amount'); el.value=n===0?'':(n<0?'-':'')+Math.abs(n).toLocaleString('ja-JP'); updateSignUI();}
@@ -896,7 +924,7 @@ if(widgetFromLink){
   showMsg('ウィジェットから開きました。「📱 ウィジェット用ファイルを保存」をタップすると最新の合計を保存できます',true);
 }
 // expose for local verification
-window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, categoryMonthEndForecast, monthEndForecast, goalPace, goalDate, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
+window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, categoryMonthEndForecast, monthEndForecast, goalPace, goalDate, budgetStatus, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, repeatDraft, startRepeat, get editingId(){return editingId;}, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
 </script>
 </body>
 </html>
