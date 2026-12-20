@@ -7,68 +7,111 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v0.43</title>
+<title>節約貯金 v0.44</title>
 <style>
-*{box-sizing:border-box;touch-action:manipulation}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f7f4;color:#1c2a22}
-header{padding:20px 16px 8px}h1{margin:0;font-size:22px} .sub{color:#5b6b60;font-size:13px;margin-top:4px}
-.card{background:#fff;border:1px solid #e2e7e0;border-radius:16px;padding:16px;margin:12px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.balance{font-size:38px;font-weight:800;margin:6px 0} .balance.plus{color:var(--main)}.balance.minus{color:#c0392b}
-.bar{height:10px;background:#e8ece8;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent);width:0%}
-.meterswitch{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
-.meterswitch button{padding:6px 12px;font-size:13px;background:#eef1ee;color:#445;border-radius:99px}
-.meterswitch button.on{background:var(--main);color:#fff}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-button{border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:700;cursor:pointer}
-.seg{display:flex;background:#eef1ee;border-radius:12px;padding:4px}.seg button{flex:1;background:transparent;color:#445}.seg button.on-plus{background:#22a35a;color:#fff}.seg button.on-minus{background:#e05252;color:#fff}
-input,textarea{width:100%;padding:12px;border:1px solid #cfd8cf;border-radius:12px;font-size:17px;background:#fff}
-label{font-size:13px;color:#5b6b60;display:block;margin:10px 0 6px}
-.chip{flex:0 0 auto;padding:8px 12px;font-size:14px;background:#eef6f0;color:var(--main);border:1px solid #cfe6d6}
-.chip.neg{background:#fdf0f0;color:#b03a2e;border-color:#f0cccc}
-.primary{background:var(--main);color:#fff;width:100%;margin-top:12px}
-.ghost{background:#eef1ee;color:#223}
-.msg{margin:12px 16px;padding:10px 12px;border-radius:12px;font-size:14px;display:none}.msg.show{display:block}.msg.ok{background:#e6f6ec;color:#0f5a2e}.msg.warn{background:#fff3cd;color:#664d03}
-#storageBanner{display:none;margin:12px 16px;padding:10px 12px;border-radius:12px;background:#fdecec;color:#7a1f1f;font-size:14px}
-.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1ee}.item:last-child{border-bottom:0}
-.amt{font-weight:800;white-space:nowrap}.amt.p{color:var(--main)}.amt.m{color:#c0392b}
-.meta{font-size:12px;color:#778}.del{background:#f3f3f3;padding:6px 8px;font-size:13px;white-space:nowrap}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7faf7;border-radius:12px;padding:10px}.stat b{font-size:18px;display:block}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.pad button{padding:14px 8px;font-size:17px;background:#eef6f0;color:#0f7a3d;border:1px solid #cfe6d6}
-.pad button.sub{background:#fdf0f0;color:#b03a2e;border-color:#f0cccc}
-.pad button.clear{background:#eef1ee;color:#223;border-color:#dde3dd}
-#amount{font-size:22px;font-weight:700}#amount.pos{color:var(--main)}#amount.neg{color:#c0392b}
-#signHint{font-size:13px;margin-top:6px;min-height:18px}#signHint.pos{color:var(--main)}#signHint.neg{color:#c0392b}
-.catchips{display:flex;gap:8px;flex-wrap:wrap}
-.catchip{padding:9px 13px;font-size:14px;background:#fff;color:#33463a;border:1px solid #cfd8cf;border-radius:99px;font-weight:600}
-.catchip.on{background:var(--main);color:#fff;border-color:var(--main)}
-.memochip{flex:0 0 auto;padding:7px 11px;font-size:13px;background:#f4f6f4;color:#33463a;border:1px solid #e0e6e0}
-.datequick{display:flex;gap:8px;margin-top:8px}.datequick button{flex:1;padding:9px;font-size:14px}
-#undoBtn{display:none;width:100%;margin-top:8px;background:#fff3cd;color:#664d03}
-:root{--main:#0f7a3d;--accent:#22a35a}
+/* v0.44 見やすさ改善：機能・保存データは不変。タップ領域44px以上、余白と文字、
+   角丸（外側=内側+余白）、影（better-ui の exact values）、hoverはhover可能環境のみ。 */
+:root{--main:#0f7a3d;--accent:#22a35a;
+--shadow-border:0px 0px 0px 1px oklch(0 0 0 / 0.06),0px 1px 2px -1px oklch(0 0 0 / 0.06),0px 2px 4px 0px oklch(0 0 0 / 0.04);
+--shadow-border-hover:0px 0px 0px 1px oklch(0 0 0 / 0.08),0px 1px 2px -1px oklch(0 0 0 / 0.08),0px 2px 4px 0px oklch(0 0 0 / 0.06)}
 body[data-theme="blue"]{--main:#1565c0;--accent:#42a5f5}
 body[data-theme="purple"]{--main:#6a3ec9;--accent:#9b72f0}
 body[data-theme="orange"]{--main:#c2570f;--accent:#f08c2e}
-#tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #e6e8e3;box-shadow:0 -2px 14px rgba(30,50,35,.05);padding:6px 10px calc(6px + env(safe-area-inset-bottom));z-index:50}
-#tabbar button{flex:1;background:none;border:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:#9aa39c;font-size:10px;font-weight:500;padding:5px 0 2px;border-radius:0}
-#tabbar button.on{background:none;color:var(--main);font-weight:700}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f7f4;color:#1c2a22;line-height:1.5;font-variant-numeric:tabular-nums;padding-bottom:108px}
+header{padding:22px 16px 6px}h1{margin:0;font-size:24px;line-height:1.3}
+.sub{color:#4c5c51;font-size:13px;line-height:1.65;margin-top:5px}
+.card{background:#fff;border:1px solid transparent;border-radius:20px;padding:16px;margin:12px 16px;box-shadow:var(--shadow-border)}
+section.card>b{font-size:16px}
+.balance{font-size:40px;font-weight:800;line-height:1.2;margin:6px 0}
+.balance.plus{color:var(--main)}.balance.minus{color:#c0392b}
+.bar{height:12px;background:#e8ece8;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);width:0%}
+.meterswitch{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.meterswitch button{min-height:44px;padding:8px 16px;font-size:14px;background:#eef1ee;color:#445;border-radius:99px}
+.meterswitch button.on{background:var(--main);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+button{border:0;border-radius:14px;padding:12px;font-size:16px;font-weight:700;cursor:pointer;min-height:44px;transition:transform 120ms ease-out,background-color 150ms ease-out,box-shadow 150ms ease-out}
+button:active{transform:scale(0.97)}
+button:disabled{opacity:.45}
+@media (hover:hover){button:hover{filter:brightness(0.97)}}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--main) 55%,#fff);outline-offset:2px}
+/* seg: 内側ボタン角丸12 + 余白4 = 外側16 */
+.seg{display:flex;background:#eef1ee;border-radius:16px;padding:4px}
+.seg button{flex:1;background:transparent;color:#445;border-radius:12px}
+.seg button.on-plus{background:#22a35a;color:#fff}.seg button.on-minus{background:#e05252;color:#fff}
+input,textarea,select{width:100%;padding:12px;border:1px solid #b9c6ba;border-radius:14px;font-size:17px;background:#fff;color:#1c2a22}
+input,select{min-height:48px}
+select{width:auto;padding:8px 10px;font-size:14px}
+label{font-size:14px;font-weight:600;color:#43534a;display:block;margin:14px 0 7px}
+.chip{flex:0 0 auto;min-height:44px;padding:10px 14px;font-size:14px;background:#eef6f0;color:var(--main);border:1px solid #cfe6d6}
+.chip.neg{background:#fdf0f0;color:#b03a2e;border-color:#f0cccc}
+.primary{background:var(--main);color:#fff;width:100%;margin-top:14px}
+#addBtn{min-height:56px;font-size:17px;border-radius:16px}
+.ghost{background:#eef1ee;color:#223}
+.msg{margin:12px 16px;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.6;display:none}
+.msg.show{display:block}.msg.ok{background:#e6f6ec;color:#0f5a2e}.msg.warn{background:#fff3cd;color:#664d03}
+#storageBanner{display:none;margin:12px 16px;padding:12px 14px;border-radius:14px;background:#fdecec;color:#7a1f1f;font-size:14px;line-height:1.6}
+.item{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px 10px;padding:12px 0;border-bottom:1px solid #eef1ee;line-height:1.55}
+.item:last-child{border-bottom:0}
+.amt{font-weight:800;white-space:nowrap}.amt.p{color:var(--main)}.amt.m{color:#c0392b}
+.meta{font-size:12px;color:#5f6d63;line-height:1.6}
+.del{background:#f3f3f3;min-height:44px;padding:8px 12px;font-size:13px;white-space:nowrap;border-radius:12px}
+/* 集計：今日・＋合計・－合計を1行、今月の詳細は全幅で読みやすく */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f7faf7;border-radius:12px;padding:12px;font-size:13px;color:#43534a;min-width:0}
+.stat b{font-size:19px;display:block;color:#1c2a22;line-height:1.35;overflow-wrap:anywhere}
+.stats .stat:nth-child(1){order:1}.stats .stat:nth-child(3){order:2}.stats .stat:nth-child(4){order:3}
+.stats .stat:nth-child(2){order:4;grid-column:1/-1}
+.stat>div{line-height:1.65}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pad button{min-height:56px;padding:14px 8px;font-size:18px;background:#eef6f0;color:#0f7a3d;border:1px solid #cfe6d6}
+.pad button.sub{background:#fdf0f0;color:#b03a2e;border-color:#f0cccc}
+.pad button.clear{background:#eef1ee;color:#223;border-color:#dde3dd}
+#amount{font-size:26px;font-weight:800;min-height:62px;padding:14px}
+#amount.pos{color:var(--main)}#amount.neg{color:#c0392b}
+#signHint{font-size:14px;font-weight:600;margin-top:7px;min-height:21px}
+#signHint.pos{color:var(--main)}#signHint.neg{color:#c0392b}
+.catchips{display:flex;gap:8px;flex-wrap:wrap}
+.catchip{min-height:44px;padding:10px 15px;font-size:14px;background:#fff;color:#33463a;border:1px solid #b9c6ba;border-radius:99px;font-weight:600}
+.catchip.on{background:var(--main);color:#fff;border-color:var(--main)}
+/* よく使う記録：追加タブの入口なので一番押しやすく */
+#frequentChips .catchip{min-height:50px;padding:12px 16px;font-size:15px;font-weight:700;background:color-mix(in srgb,var(--main) 8%,#fff);border-color:color-mix(in srgb,var(--main) 40%,#fff);color:var(--main)}
+.memochip{flex:0 0 auto;min-height:44px;padding:10px 14px;font-size:14px;background:#f4f6f4;color:#33463a;border:1px solid #d8e0d8}
+.datequick{display:flex;gap:8px;margin-top:8px}.datequick button{flex:1;min-height:48px;padding:10px;font-size:15px}
+#undoBtn{display:none;width:100%;margin-top:8px;background:#fff3cd;color:#664d03}
+#tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #e6e8e3;border-radius:20px 20px 0 0;box-shadow:0 -2px 14px rgba(30,50,35,.06);padding:6px 10px calc(6px + env(safe-area-inset-bottom));z-index:50}
+#tabbar button{flex:1;min-height:52px;background:none;border:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#7d877f;font-size:11px;font-weight:600;padding:5px 0 3px;border-radius:14px}
+#tabbar button.on{background:color-mix(in srgb,var(--main) 10%,#fff);color:var(--main);font-weight:700}
 #tabbar button .tic{display:block;line-height:0}
 #tabbar button .tic svg{width:24px;height:24px;display:block}
-body{padding-bottom:96px}
-#stickyAdd{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:none;align-items:center;gap:10px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #e6e8e3;box-shadow:0 -2px 14px rgba(30,50,35,.06);padding:8px 16px;z-index:49}
-#stickyAmt{flex:1;min-width:0;font-size:14px;font-weight:700;color:#5b6b60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stickyAdd{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #e6e8e3;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(30,50,35,.10);padding:10px 16px;z-index:49}
+#stickyAmt{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.4;color:#5b6b60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stickyAmt.pos{color:var(--main)}#stickyAmt.neg{color:#c0392b}
-#stickyBtn{flex:0 0 auto;background:var(--main);color:#fff;padding:12px 20px}
-#barPct{font-size:13px;font-weight:800;margin-top:6px;text-align:right}
+#stickyBtn{flex:0 0 auto;min-height:52px;background:var(--main);color:#fff;padding:14px 22px;font-size:16px;border-radius:16px}
+#barPct{font-size:14px;font-weight:800;margin-top:6px;text-align:right}
 #donutArc{transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
-.setrow{margin-top:14px}.setlabel{font-size:13px;color:#5b6b60;margin-bottom:6px}
+.setrow{margin-top:16px}.setlabel{font-size:14px;font-weight:600;color:#43534a;margin-bottom:8px;line-height:1.55}
 .optchips{display:flex;gap:8px;flex-wrap:wrap}
-.optchip{padding:9px 13px;font-size:14px;background:#fff;color:#33463a;border:1px solid #cfd8cf;border-radius:99px;font-weight:600}
+.optchip{min-height:44px;padding:10px 15px;font-size:14px;background:#fff;color:#33463a;border:1px solid #b9c6ba;border-radius:99px;font-weight:600}
 .optchip.on{background:var(--main);color:#fff;border-color:var(--main)}
-small{color:#667}
+small{color:#5f6d63;line-height:1.65}
+/* カテゴリ別内訳の棒（金額に比例）・凡例・要点 */
+.catpoint{font-size:14px;font-weight:700;line-height:1.6;margin:4px 0 2px}
+.catlegend{font-size:12px;color:#5f6d63;line-height:1.6;margin:2px 0 4px}
+.catlegend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.catlegend .sw:first-child{margin-left:0}
+.catbars{width:100%;display:grid;gap:4px;margin-top:6px}
+.catbar{display:flex;align-items:center;gap:8px;font-size:11px;color:#5f6d63}
+.catbar .track{flex:1;height:7px;background:#eef1ee;border-radius:99px;overflow:hidden}
+.catbar .fill{display:block;height:100%;border-radius:99px}
+.catbar .fill.plus{background:var(--accent)}
+.catbar .fill.minus{background:#e05252}
 </style>
 </head>
 <body>
-<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.43）</div></header>
+<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v0.44）</div></header>
 <div id="storageBanner">⚠️ 保存できません。この画面を閉じると記録が消えます（Safariで開き直してください）</div>
 <div id="msg" class="msg"></div>
 
@@ -90,14 +133,14 @@ small{color:#667}
   </div>
   <div id="goalText" style="font-size:13px;color:#5b6b60;margin-top:6px"></div>
   <div id="monthSwitch" style="display:flex;gap:8px;align-items:center;margin-top:14px">
-    <button type="button" id="monthPrev" class="ghost" style="flex:0 0 72px;padding:8px 4px;font-size:14px">‹ 前月</button>
+    <button type="button" id="monthPrev" class="ghost" style="flex:0 0 80px;padding:10px 4px;font-size:14px">‹ 前月</button>
     <b id="monthLabel" style="flex:1;text-align:center;font-size:14px"></b>
-    <button type="button" id="monthNext" class="ghost" style="flex:0 0 72px;padding:8px 4px;font-size:14px">翌月 ›</button>
+    <button type="button" id="monthNext" class="ghost" style="flex:0 0 80px;padding:10px 4px;font-size:14px">翌月 ›</button>
   </div>
-  <div style="text-align:center"><button type="button" id="monthNow" class="ghost" style="display:none;font-size:13px;padding:6px 12px;margin-top:6px">今月に戻る</button></div>
+  <div style="text-align:center"><button type="button" id="monthNow" class="ghost" style="display:none;font-size:13px;padding:8px 16px;margin-top:6px">今月に戻る</button></div>
   <div class="stats" id="statsGrid" style="margin-top:10px">
     <div class="stat">今日<b id="todayTotal">¥0</b></div>
-    <div class="stat"><span id="monthStatLabel">今月</span><b id="monthTotal">¥0</b><div id="monthDiff" style="font-size:12px;margin-top:2px"></div><div id="monthCount" style="font-size:12px;margin-top:2px;color:#5b6b60"></div><div id="largestMinus" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="largestPlus" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="biggestSpendDay" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="biggestSaveDay" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="plusPace" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="minusPace" style="font-size:12px;margin-top:2px;color:#c0392b"></div><div id="netPace" style="font-size:12px;margin-top:2px"></div><div id="monthEndForecast" style="font-size:12px;margin-top:2px"></div><div id="goalPace" style="font-size:12px;margin-top:2px;color:var(--main)"></div><div id="goalDate" style="font-size:12px;margin-top:2px;color:var(--main)"></div></div>
+    <div class="stat"><span id="monthStatLabel">今月</span><b id="monthTotal">¥0</b><div id="monthDiff" style="font-size:13px;margin-top:3px"></div><div id="monthCount" style="font-size:13px;margin-top:3px;color:#5b6b60"></div><div id="largestMinus" style="font-size:13px;margin-top:3px;color:#c0392b"></div><div id="largestPlus" style="font-size:13px;margin-top:3px;color:var(--main)"></div><div id="biggestSpendDay" style="font-size:13px;margin-top:3px;color:#c0392b"></div><div id="biggestSaveDay" style="font-size:13px;margin-top:3px;color:var(--main)"></div><div id="plusPace" style="font-size:13px;margin-top:3px;color:var(--main)"></div><div id="minusPace" style="font-size:13px;margin-top:3px;color:#c0392b"></div><div id="netPace" style="font-size:13px;margin-top:3px"></div><div id="monthEndForecast" style="font-size:13px;margin-top:3px"></div><div id="goalPace" style="font-size:13px;margin-top:3px;color:var(--main)"></div><div id="goalDate" style="font-size:13px;margin-top:3px;color:var(--main)"></div></div>
     <div class="stat">＋ 合計<b id="plusTotal">¥0</b></div>
     <div class="stat">－ 合計<b id="minusTotal">¥0</b></div>
   </div>
@@ -106,7 +149,7 @@ small{color:#667}
 
 <section class="card">
   <div id="frequentWrap" style="display:none"><label>よく使う記録（押すと入力欄に写ります）</label><div class="catchips" id="frequentChips"></div></div>
-  <div id="draftNote" style="display:none;font-size:13px;color:#5b6b60;margin:8px 0 0">入力途中の内容を復元しました。そのまま続きを入れて記録できます。<button type="button" id="draftClear" class="ghost" style="padding:4px 10px;font-size:13px;margin-left:8px">入力を消す</button></div>
+  <div id="draftNote" style="display:none;font-size:13px;color:#5b6b60;margin:8px 0 0">入力途中の内容を復元しました。そのまま続きを入れて記録できます。<button type="button" id="draftClear" class="ghost" style="padding:8px 14px;font-size:13px;margin-left:8px">入力を消す</button></div>
   <label for="amount">金額（円）</label>
   <input id="amount" inputmode="numeric" placeholder="例：500（－500 と打つと贅沢・無駄遣い）" autocomplete="off">
   <div id="signHint"></div>
@@ -126,7 +169,7 @@ small{color:#667}
 </section>
 
 <section class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>履歴</b><select id="historySortSel" style="font-size:12px;color:#5b6b60"><option value="new">新しい順</option><option value="old">古い順</option><option value="amountDesc">金額の大きい順</option><option value="amountAsc">金額の小さい順</option></select><small id="count"></small></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>履歴</b><select id="historySortSel"><option value="new">新しい順</option><option value="old">古い順</option><option value="amountDesc">金額の大きい順</option><option value="amountAsc">金額の小さい順</option></select><small id="count"></small></div>
   <input id="historySearch" placeholder="メモ・カテゴリで検索" autocomplete="off" style="margin-top:8px">
   <div class="catchips" id="historySignChips" style="margin-top:8px"></div>
   <div id="list"></div>
@@ -156,9 +199,9 @@ small{color:#667}
   <textarea id="importBox" rows="3" placeholder='{"goal":10000,"items":[...]}'></textarea>
   <button id="importBtn" class="ghost" type="button" style="width:100%;margin-top:8px">読み込む</button>
 </section>
-<nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
+<nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
 <div id="stickyAdd"><div id="stickyAmt">金額を入れてください</div><button type="button" id="stickyBtn">記録する</button></div>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.43 ・ アプリ更新日：2026-12-21</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v0.44 ・ アプリ更新日：2026-12-21</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -706,12 +749,26 @@ function render(){
   const bd=categoryBreakdown(viewMonth.y, viewMonth.m, catSort);
   if(bd.length){
     const head=document.createElement('div'); head.style.display='flex'; head.style.justifyContent='space-between'; head.style.alignItems='center'; head.style.marginBottom='2px';
-    const h=document.createElement('div'); h.style.fontSize='13px'; h.style.color='#5b6b60'; h.textContent=monthShortLabel(viewMonth)+'のカテゴリ別'; head.appendChild(h);
-    const sel=document.createElement('select'); sel.id='catSortSel'; sel.style.fontSize='12px'; sel.style.color='#5b6b60';
+    const h=document.createElement('div'); h.style.fontSize='14px'; h.style.fontWeight='700'; h.style.color='#43534a'; h.textContent=monthShortLabel(viewMonth)+'のカテゴリ別'; head.appendChild(h);
+    const sel=document.createElement('select'); sel.id='catSortSel';
     [['net','差し引きの大きい順'],['minus','支出の多い順'],['plus','節約の多い順']].forEach(pair=>{const o=document.createElement('option'); o.value=pair[0]; o.textContent=pair[1]; sel.appendChild(o);});
     sel.value=catSort; sel.onchange=function(){catSort=sel.value; render();};
     head.appendChild(sel); cb.appendChild(head);
     const totalMinus=bd.reduce((a,r)=>a+Math.abs(r.minus),0);
+    // 要点1行と凡例（v0.44）：既存の内訳の読み取りを助ける表示だけで、新しい集計は足さない。
+    const point=document.createElement('div'); point.className='catpoint';
+    if(totalMinus>0){
+      const top=[...bd].sort((a,b)=>Math.abs(b.minus)-Math.abs(a.minus))[0];
+      point.textContent='支出がいちばん多いのは '+top.category+'（支出の'+minusShare(Math.abs(top.minus),totalMinus)+'%）';
+    } else {
+      const top=[...bd].sort((a,b)=>b.plus-a.plus)[0];
+      point.textContent='節約がいちばん多いのは '+top.category+'（＋'+yen(top.plus)+'）';
+    }
+    cb.appendChild(point);
+    const legend=document.createElement('div'); legend.className='catlegend';
+    legend.innerHTML='<span class="sw" style="background:var(--accent)"></span>節約（＋）<span class="sw" style="background:#e05252"></span>贅沢・無駄遣い（－）　棒の長さは金額に比例';
+    cb.appendChild(legend);
+    const barMax=Math.max(1,...bd.map(r=>Math.max(r.plus,Math.abs(r.minus))));
     bd.forEach(r=>{
       const row=document.createElement('div'); row.className='item';
       const left=document.createElement('div'); left.textContent=r.category;
@@ -753,7 +810,21 @@ function render(){
           right.appendChild(wl);
         }
       }
-      row.appendChild(left); row.appendChild(right); cb.appendChild(row);
+      row.appendChild(left); row.appendChild(right);
+      // 金額に比例した棒（v0.44）：全カテゴリ共通の目盛り（最大値=100%）で＋と－を比べる。
+      const bars=document.createElement('div'); bars.className='catbars';
+      [['＋','plus',r.plus],['－','minus',Math.abs(r.minus)]].forEach(function(bd2){
+        if(!(bd2[2]>0)) return;
+        const line=document.createElement('div'); line.className='catbar';
+        const lab=document.createElement('span'); lab.textContent=bd2[0];
+        const track=document.createElement('span'); track.className='track';
+        const fill=document.createElement('i'); fill.className='fill '+bd2[1];
+        fill.style.width=(bd2[2]/barMax*100)+'%';
+        track.appendChild(fill); line.appendChild(lab); line.appendChild(track);
+        bars.appendChild(line);
+      });
+      if(bars.children.length) row.appendChild(bars);
+      cb.appendChild(row);
     });
   }
   // 予算の合計行：予算を付けたカテゴリの合計と、そのカテゴリの支出の合計を比べる。
@@ -1047,7 +1118,7 @@ function buildSettings(){const tc=document.getElementById('themeChips'); tc.inne
  const ac=document.getElementById('afterChips'); ac.innerHTML=''; [['stay','そのまま（続けて入力）'],['home','ホームへ戻る']].forEach(([k,label])=>{const b=document.createElement('button'); b.type='button'; b.className='optchip'+((state.afterAdd||'stay')===k?' on':''); b.textContent=label; b.onclick=()=>{state.afterAdd=k; storageSave(); buildSettings();}; ac.appendChild(b);});
  const dc=document.getElementById('dispChips'); dc.innerHTML=''; [['showMsg','一言メッセージ'],['showStreak','連続記録日数'],['showStats','今日・今月などの内訳'],['showCatBreakdown','カテゴリ別内訳']].forEach(([k,label])=>{const on=state[k]!==false; const b=document.createElement('button'); b.type='button'; b.className='optchip'+(on?' on':''); b.textContent=label+(on?'：ON':'：OFF'); b.onclick=()=>{state[k]=state[k]===false?true:false; storageSave(); applySettings(); buildSettings();}; dc.appendChild(b);}); buildBudgetInputs();}
 let currentView='home';
-function switchView(v){currentView=v; const cards=document.querySelectorAll('section.card'); const map={home:[0,2],add:[1],settings:[3,4]}; cards.forEach((c,i)=>{c.style.display=(map[v]||[]).includes(i)?'block':'none';}); document.getElementById('tabHome').className=v==='home'?'on':''; document.getElementById('tabAdd').className=v==='add'?'on':''; document.getElementById('tabSettings').className=v==='settings'?'on':''; const st=document.getElementById('stickyAdd'); if(st) st.style.display=v==='add'?'flex':'none'; if(document.body&&document.body.style) document.body.style.paddingBottom=v==='add'?'168px':''; window.scrollTo(0,0);}
+function switchView(v){currentView=v; const cards=document.querySelectorAll('section.card'); const map={home:[0,2],add:[1],settings:[3,4]}; cards.forEach((c,i)=>{c.style.display=(map[v]||[]).includes(i)?'block':'none';}); document.getElementById('tabHome').className=v==='home'?'on':''; document.getElementById('tabAdd').className=v==='add'?'on':''; document.getElementById('tabSettings').className=v==='settings'?'on':''; const st=document.getElementById('stickyAdd'); if(st) st.style.display=v==='add'?'flex':'none'; if(document.body&&document.body.style) document.body.style.paddingBottom=v==='add'?'180px':''; window.scrollTo(0,0);}
 document.getElementById('tabHome').onclick=()=>switchView('home');
 document.getElementById('tabAdd').onclick=()=>switchView('add');
 document.getElementById('tabSettings').onclick=()=>switchView('settings');
