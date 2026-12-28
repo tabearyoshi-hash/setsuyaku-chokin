@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v1.7</title>
+<title>節約貯金 v1.8</title>
 <style>
 /* v0.44 見やすさ改善：機能・保存データは不変。タップ領域44px以上、余白と文字、
    角丸（外側=内側+余白）、影（better-ui の exact values）、hoverはhover可能環境のみ。 */
@@ -79,7 +79,7 @@ label{font-size:14px;font-weight:600;color:#43534a;display:block;margin:14px 0 7
 /* よく使う記録：追加タブの入口なので一番押しやすく */
 #frequentChips .catchip{min-height:50px;padding:12px 16px;font-size:15px;font-weight:700;background:color-mix(in srgb,var(--main) 8%,#fff);border-color:color-mix(in srgb,var(--main) 40%,#fff);color:var(--main)}
 .memochip{flex:0 0 auto;min-height:44px;padding:10px 14px;font-size:14px;background:#f4f6f4;color:#33463a;border:1px solid #d8e0d8}
-.datequick{display:flex;gap:8px;margin-top:8px}.datequick button{flex:1;min-height:48px;padding:10px;font-size:15px}
+.datequick{display:flex;gap:8px;margin-top:8px}.datequick button{flex:1;min-height:48px;padding:10px;font-size:15px}.datequick button.on{background:var(--main);color:#fff}
 #undoBtn{display:none;width:100%;margin-top:8px;background:#fff3cd;color:#664d03}
 /* 削除の取り消し（v1.1）：誤タップで消しても履歴の上から戻せる */
 #deleteUndo{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:#fff3cd;color:#664d03;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.5}
@@ -116,7 +116,7 @@ small{color:#5f6d63;line-height:1.65}
 </style>
 </head>
 <body>
-<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v1.7）</div></header>
+<header><h1>💰 節約貯金</h1><div class="sub">我慢できたら ＋、贅沢・無駄遣いしたら －。積み上がりを見るアプリです（v1.8）</div></header>
 <div id="storageBanner">⚠️ 保存できません。この画面を閉じると記録が消えます（Safariで開き直してください）</div>
 <div id="msg" class="msg"></div>
 
@@ -167,7 +167,7 @@ small{color:#5f6d63;line-height:1.65}
   <label>カテゴリ（任意）</label>
   <div class="catchips" id="catChips"></div>
   <div><label for="dateInput">日付</label><input id="dateInput" type="date">
-  <div class="datequick"><button type="button" id="dateToday" class="ghost">今日</button><button type="button" id="dateYday" class="ghost">昨日</button></div></div>
+  <div class="datequick"><button type="button" id="dateToday" class="ghost">今日</button><button type="button" id="dateYday" class="ghost">昨日</button><button type="button" id="date2Days" class="ghost">一昨日</button></div></div>
   <div id="editNote" style="display:none;font-size:13px;color:#664d03;margin-top:10px">編集中です。内容を直して「更新する」を押してください。</div>
   <button id="addBtn" class="primary" type="button">記録する</button>
   <button id="undoBtn" type="button">↩ さっきの記録を取り消す</button>
@@ -208,7 +208,7 @@ small{color:#5f6d63;line-height:1.65}
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
 <div id="stickyAdd"><div id="stickyAmt">金額を入れてください</div><button type="button" id="stickyBtn">記録する</button></div>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v1.7 ・ アプリ更新日：2026-12-28</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v1.8 ・ アプリ更新日：2026-12-29</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -1009,7 +1009,7 @@ function updateSignUI(){
 // 下部固定の記録バー（v0.43）：追加タブでは金額パッドが上、記録ボタンが画面の下の外にあり、
 // 記録のたびにスクロールが要った。入力内容の要約と記録ボタンをタブバーの上に固定し、
 // スクロールなしで内容を確認してそのまま記録できるようにする。元の記録ボタンはそのまま残す。
-// 要約は金額・メモ・カテゴリ・日付（今日／昨日／M/D）。保存データの形は変えない。
+// 要約は金額・メモ・カテゴリ・日付（今日／昨日／一昨日／M/D）。保存データの形は変えない。
 function stickySummary(amount,memo,category,dateStr,nowMs){
   const n=Math.round(Number(amount));
   if(!isFinite(n)||n===0) return '金額を入れてください';
@@ -1020,8 +1020,10 @@ function stickySummary(amount,memo,category,dateStr,nowMs){
   if(/^\d{4}-\d{2}-\d{2}$/.test(ds)){
     const now=new Date(nowMs==null?Date.now():nowMs);
     const y=new Date(now); y.setDate(y.getDate()-1);
+    const y2=new Date(now); y2.setDate(y2.getDate()-2);
     if(ds===toDateStr(now)) t+='・今日';
     else if(ds===toDateStr(y)) t+='・昨日';
+    else if(ds===toDateStr(y2)) t+='・一昨日';
     else t+='・'+Number(ds.slice(5,7))+'/'+Number(ds.slice(8,10));
   }
   return t;
@@ -1035,6 +1037,31 @@ function updateSticky(){
   amt.className=eff<0?'neg':'pos';
   btn.textContent=editingId?'更新する':(eff<0?'－ で記録する':'＋ で記録する');
   btn.style.background=eff<0?'#c0392b':'var(--main)';
+  updateDateQuick();
+}
+// 日付クイック（v1.8）：今日／昨日／一昨日をワンタップで選べる。
+// 週末など2日あいてから思い出した分も、日付ピッカーを開かずに記録できる。
+// 選ばれている日付のボタンを色で示し、記録前に日付の取り違えに気づけるようにする。
+// 日付欄を直接変えた場合や下書き・編集で日付が入った場合も、updateSticky 経由で追従する。
+function dateStrDaysAgo(days,nowMs){
+  let n=Math.round(Number(days));
+  if(!isFinite(n)||n<0) n=0;
+  const d=new Date(nowMs==null?Date.now():nowMs);
+  d.setDate(d.getDate()-n);
+  return toDateStr(d);
+}
+function updateDateQuick(){
+  const cur=document.getElementById('dateInput').value;
+  [['dateToday',0],['dateYday',1],['date2Days',2]].forEach(([id,days])=>{
+    const b=document.getElementById(id); if(!b) return;
+    const on=cur===dateStrDaysAgo(days);
+    b.className='ghost'+(on?' on':'');
+    if(b.setAttribute) b.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
+function setDateQuick(days){
+  document.getElementById('dateInput').value=dateStrDaysAgo(days);
+  saveDraft(); updateSticky();
 }
 
 function buildPad(){const c=document.getElementById('pad'); c.innerHTML=''; (state.padset==='large'?[100,500,1000,5000,10000,50000]:[10,50,100,500,1000,5000]).forEach(v=>{const b=document.createElement('button'); b.type='button'; b.textContent='+'+v.toLocaleString('ja-JP'); b.onclick=()=>{setAmt(currentAmt()+v);}; c.appendChild(b);}); (state.padset==='large'?[100,500,1000,5000]:[10,50,100,500]).forEach(v=>{const b=document.createElement('button'); b.type='button'; b.className='sub'; b.textContent='−'+v.toLocaleString('ja-JP'); b.onclick=()=>{setAmt(currentAmt()-v);}; c.appendChild(b);}); const cl=document.createElement('button'); cl.type='button'; cl.className='clear'; cl.textContent='クリア'; cl.onclick=()=>{setAmt(0);}; c.appendChild(cl); const bk=document.createElement('button'); bk.type='button'; bk.className='clear'; bk.textContent='1桁消す'; bk.onclick=()=>{setAmt(Math.trunc(currentAmt()/10));}; c.appendChild(bk);}
@@ -1296,8 +1323,9 @@ document.getElementById('deleteUndoClose').onclick=()=>{lastDeleted=null; update
 const signPlusBtnEl=document.getElementById('signPlusBtn'); if(signPlusBtnEl) signPlusBtnEl.onclick=()=>chooseSign(1);
 const signMinusBtnEl=document.getElementById('signMinusBtn'); if(signMinusBtnEl) signMinusBtnEl.onclick=()=>chooseSign(-1);
 document.getElementById('stickyBtn').onclick=()=>{document.getElementById('addBtn').click();};
-document.getElementById('dateToday').onclick=()=>{document.getElementById('dateInput').value=toDateStr(new Date()); saveDraft(); updateSticky();};
-document.getElementById('dateYday').onclick=()=>{const d=new Date(); d.setDate(d.getDate()-1); document.getElementById('dateInput').value=toDateStr(d); saveDraft(); updateSticky();};
+document.getElementById('dateToday').onclick=()=>setDateQuick(0);
+document.getElementById('dateYday').onclick=()=>setDateQuick(1);
+const date2DaysEl=document.getElementById('date2Days'); if(date2DaysEl) date2DaysEl.onclick=()=>setDateQuick(2);
 document.getElementById('memo').addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('addBtn').click();}});
 document.getElementById('amount').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.preventDefault) e.preventDefault(); document.getElementById('addBtn').click();}});
 // 履歴の検索・絞り込み：入力のたびに表示だけを絞り込む（保存はしない）。
@@ -1323,7 +1351,7 @@ if(widgetFromLink){
   showMsg('ウィジェットから開きました。「📱 ウィジェット用ファイルを保存」をタップすると最新の合計を保存できます',true);
 }
 // expose for local verification
-window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, flipAmount, applySign, flipSign, chooseSign, normalizeAmountInput, formatAmountInput, get selectedSign(){return selectedSign;}, setAmt, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, categoryMonthEndForecast, monthEndForecast, goalPace, goalDate, budgetStatus, budgetForecast, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, repeatDraft, startRepeat, restoreDeleted, deletedLabel, updateDeleteUndo, get lastDeleted(){return lastDeleted;}, frequentRecords, buildFrequentChips, recentMemoRecords, buildMemoChips, rememberLastCategory, forgetLastCategory, restoreLastCategory, focusAmount, lastCategoryKey: LAST_CATEGORY_KEY, stickySummary, updateSticky, normalizeDraft, saveDraft, clearDraft, restoreDraft, clearInputDraft, draftKey: DRAFT_KEY, get editingId(){return editingId;}, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
+window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, flipAmount, applySign, flipSign, chooseSign, normalizeAmountInput, formatAmountInput, get selectedSign(){return selectedSign;}, setAmt, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, categoryMonthEndForecast, monthEndForecast, goalPace, goalDate, budgetStatus, budgetForecast, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, repeatDraft, startRepeat, restoreDeleted, deletedLabel, updateDeleteUndo, get lastDeleted(){return lastDeleted;}, frequentRecords, buildFrequentChips, recentMemoRecords, buildMemoChips, rememberLastCategory, forgetLastCategory, restoreLastCategory, focusAmount, lastCategoryKey: LAST_CATEGORY_KEY, stickySummary, updateSticky, dateStrDaysAgo, updateDateQuick, setDateQuick, normalizeDraft, saveDraft, clearDraft, restoreDraft, clearInputDraft, draftKey: DRAFT_KEY, get editingId(){return editingId;}, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
 </script>
 </body>
 </html>
