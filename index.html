@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v1.13</title>
+<title>節約貯金 v1.14</title>
 <style>
 /* v0.44 見やすさ改善：機能・保存データは不変。タップ領域44px以上、余白と文字、
    角丸（外側=内側+余白）、影（better-ui の exact values）、hoverはhover可能環境のみ。 */
@@ -198,6 +198,7 @@ small{color:#5f6d63;line-height:1.65}
   <div class="setrow"><div class="setlabel">カテゴリ別の月予算（その月の贅沢・無駄遣いの上限。空欄は上限なし）</div><div id="budgetInputs"></div></div>
   <div class="setrow"><div class="setlabel">起動時に開くタブ</div><div class="optchips" id="startChips"></div></div>
   <div class="setrow"><div class="setlabel">記録したあと</div><div class="optchips" id="afterChips"></div></div>
+  <div class="setrow"><div class="setlabel">追加タブでキーボードを自動で出す</div><div class="optchips" id="keyboardChips"></div></div>
   <p><small>設定はこの端末に保存されます。メーター（円グラフ／バー）の切り替えは、残高カードの右上にあります。</small></p>
 </section>
 
@@ -213,7 +214,7 @@ small{color:#5f6d63;line-height:1.65}
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
 <div id="stickyAdd"><div id="stickyAmt">金額を入れてください</div><button type="button" id="stickyBtn">記録する</button></div>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v1.13 ・ アプリ更新日：2027-01-02</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v1.14 ・ アプリ更新日：2027-01-02</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -956,7 +957,12 @@ function flipSign(){const n=currentAmt(); if(n===0) return; setAmt(flipAmount(n)
 // （写した内容と固定バーの要約を先に確認できるようにするため）。
 // 金額欄でEnterを押しても記録できる（メモ欄のEnterと同じ）。
 // 保存データの形は変えない。
+// キーボード自動表示のオン／オフ（v1.14、ユーザー依頼）：設定でOFFにすると
+// 追加タブを開いたとき・記録後・符号を選んだときに金額欄へ自動で
+// フォーカスしない（キーボードが出てこない）。金額欄を自分で押せば
+// いつもどおり出る。既定はON（従来どおり）。設定は state に保存する。
 function focusAmount(){
+  if(state.autoKeyboard===false) return;
   const el=document.getElementById('amount');
   if(el&&el.focus) el.focus();
 }
@@ -1409,6 +1415,7 @@ function buildSettings(){const tc=document.getElementById('themeChips'); tc.inne
  const pc=document.getElementById('padChips'); pc.innerHTML=''; [['standard','標準（10〜5,000）'],['large','大きめ（100〜50,000）']].forEach(([k,label])=>{const b=document.createElement('button'); b.type='button'; b.className='optchip'+((state.padset||'standard')===k?' on':''); b.textContent=label; b.onclick=()=>{state.padset=k; storageSave(); buildPad(); buildSettings();}; pc.appendChild(b);});
  const sc=document.getElementById('startChips'); sc.innerHTML=''; [['home','ホーム'],['add','追加']].forEach(([k,label])=>{const b=document.createElement('button'); b.type='button'; b.className='optchip'+((state.startTab||'home')===k?' on':''); b.textContent=label; b.onclick=()=>{state.startTab=k; storageSave(); buildSettings();}; sc.appendChild(b);});
  const ac=document.getElementById('afterChips'); ac.innerHTML=''; [['stay','そのまま（続けて入力）'],['home','ホームへ戻る']].forEach(([k,label])=>{const b=document.createElement('button'); b.type='button'; b.className='optchip'+((state.afterAdd||'stay')===k?' on':''); b.textContent=label; b.onclick=()=>{state.afterAdd=k; storageSave(); buildSettings();}; ac.appendChild(b);});
+ const kc=document.getElementById('keyboardChips'); kc.innerHTML=''; [[true,'ON（自動で出す）'],[false,'OFF（出さない）']].forEach(([k,label])=>{const b=document.createElement('button'); b.type='button'; b.className='optchip'+((state.autoKeyboard!==false)===k?' on':''); b.textContent=label; b.onclick=()=>{state.autoKeyboard=k; storageSave(); buildSettings();}; kc.appendChild(b);});
  const dc=document.getElementById('dispChips'); dc.innerHTML=''; [['showMsg','一言メッセージ'],['showStreak','連続記録日数'],['showStats','今日・今月などの内訳'],['showCatBreakdown','カテゴリ別内訳']].forEach(([k,label])=>{const on=state[k]!==false; const b=document.createElement('button'); b.type='button'; b.className='optchip'+(on?' on':''); b.textContent=label+(on?'：ON':'：OFF'); b.onclick=()=>{state[k]=state[k]===false?true:false; storageSave(); applySettings(); buildSettings();}; dc.appendChild(b);}); buildBudgetInputs();}
 let currentView='home';
 function switchView(v){currentView=v; const cards=document.querySelectorAll('section.card'); const map={home:[0,2],add:[1],settings:[3,4]}; cards.forEach((c,i)=>{c.style.display=(map[v]||[]).includes(i)?'block':'none';}); document.getElementById('tabHome').className=v==='home'?'on':''; document.getElementById('tabAdd').className=v==='add'?'on':''; document.getElementById('tabSettings').className=v==='settings'?'on':''; const st=document.getElementById('stickyAdd'); if(st) st.style.display=v==='add'?'flex':'none'; if(document.body&&document.body.style) document.body.style.paddingBottom=v==='add'?'180px':''; window.scrollTo(0,0);}
