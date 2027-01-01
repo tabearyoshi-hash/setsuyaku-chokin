@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-title" content="節約貯金">
-<title>節約貯金 v1.12</title>
+<title>節約貯金 v1.13</title>
 <style>
 /* v0.44 見やすさ改善：機能・保存データは不変。タップ領域44px以上、余白と文字、
    角丸（外側=内側+余白）、影（better-ui の exact values）、hoverはhover可能環境のみ。 */
@@ -75,6 +75,11 @@ label{font-size:14px;font-weight:600;color:#43534a;display:block;margin:14px 0 7
 .catchip{min-height:44px;padding:10px 15px;font-size:14px;background:#fff;color:#33463a;border:1px solid #b9c6ba;border-radius:99px;font-weight:600}
 .catchip.on{background:var(--main);color:#fff;border-color:var(--main)}
 /* よく使う記録：追加タブの入口なので一番押しやすく */
+#frequentChips{display:grid;gap:8px}
+.freqrow{display:flex;gap:8px;align-items:stretch}
+.freqrow .catchip{flex:1;text-align:left}
+.freqrecord{flex:0 0 auto;min-height:50px;padding:12px 18px;font-size:15px;background:var(--main);color:#fff;border-radius:99px}
+.freqrecord.neg{background:#c0392b}
 #frequentChips .catchip{min-height:50px;padding:12px 16px;font-size:15px;font-weight:700;background:color-mix(in srgb,var(--main) 8%,#fff);border-color:color-mix(in srgb,var(--main) 40%,#fff);color:var(--main)}
 .memochip{flex:0 0 auto;min-height:44px;padding:10px 14px;font-size:14px;background:#f4f6f4;color:#33463a;border:1px solid #d8e0d8}
 .amountchip{flex:0 0 auto;min-height:48px;padding:10px 16px;font-size:15px;font-weight:700;background:#eef6f0;color:var(--main);border:1px solid #cfe6d6;border-radius:99px}
@@ -151,7 +156,7 @@ small{color:#5f6d63;line-height:1.65}
 </section>
 
 <section class="card">
-  <div id="frequentWrap" style="display:none"><label>よく使う記録（押すと入力欄に写ります）</label><div class="catchips" id="frequentChips"></div></div>
+  <div id="frequentWrap" style="display:none"><label>よく使う記録（左を押すと入力欄に写ります／右の「記録」でそのまま記録）</label><div class="catchips" id="frequentChips"></div></div>
   <div id="draftNote" style="display:none;font-size:13px;color:#5b6b60;margin:8px 0 0">入力途中の内容を復元しました。そのまま続きを入れて記録できます。<button type="button" id="draftClear" class="ghost" style="padding:8px 14px;font-size:13px;margin-left:8px">入力を消す</button></div>
   <label for="amount">金額（円）</label>
   <div class="seg" role="group" aria-label="＋か－かを先に選ぶ" style="margin-bottom:8px"><button type="button" id="signPlusBtn" style="min-height:52px;font-size:16px">＋ 節約・我慢</button><button type="button" id="signMinusBtn" style="min-height:52px;font-size:16px">－ 贅沢・無駄遣い</button></div>
@@ -208,7 +213,7 @@ small{color:#5f6d63;line-height:1.65}
 </section>
 <nav id="tabbar"><button type="button" id="tabHome"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span>ホーム</span></button><button type="button" id="tabAdd"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg></span><span>追加</span></button><button type="button" id="tabSettings"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg></span><span>設定</span></button></nav>
 <div id="stickyAdd"><div id="stickyAmt">金額を入れてください</div><button type="button" id="stickyBtn">記録する</button></div>
-<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v1.12 ・ アプリ更新日：2027-01-01</p>
+<p style="text-align:center;color:#889;font-size:12px;padding:0 16px 24px">節約貯金 v1.13 ・ アプリ更新日：2027-01-02</p>
 
 <script>
 const KEY='setsuyaku_chokin_v1';
@@ -1107,14 +1112,38 @@ function buildFrequentChips(){
   c.innerHTML='';
   wrap.style.display=list.length?'block':'none';
   list.forEach(g=>{
+    const row=document.createElement('div'); row.className='freqrow';
     const b=document.createElement('button'); b.type='button'; b.className='catchip';
     const label=g.memo||g.category||(g.amount>0?'節約・我慢':'贅沢・無駄遣い');
     b.textContent=(g.amount>0?'+':'')+yen(g.amount)+' '+label+'（'+g.count+'回）';
     b.onclick=()=>{startRepeat(g);};
-    c.appendChild(b);
+    row.appendChild(b);
+    const rec=document.createElement('button'); rec.type='button';
+    rec.className='freqrecord'+(g.amount<0?' neg':''); rec.textContent='記録';
+    rec.onclick=()=>{recordFrequent(g);};
+    row.appendChild(rec);
+    c.appendChild(row);
   });
 }
 
+// よく使う記録をそのまま記録（v1.13）：左のチップは従来どおり入力欄へ写すだけ。
+// 右の「記録」を押したときだけ、その内容をいま選んでいる日付で1タップ記録する。
+// 入力途中の内容・下書きは消さない。編集中は記録しない（編集と混ざるため）。
+// 誤タップしても「さっきの記録を取り消す」で戻せる。保存データの形は不変。
+function recordFrequent(g){
+  if(editingId){showMsg('編集中です。編集を終えてから「記録」を押してください',false); return false;}
+  const amount=Math.round(Number(g&&g.amount));
+  if(!isFinite(amount)||amount===0) return false;
+  const memo=String((g&&g.memo)||'').trim();
+  const category=CATEGORIES.includes(g&&g.category)?g.category:'';
+  const ts=dateToTs(document.getElementById('dateInput').value);
+  const newId=Date.now()+'-'+Math.random().toString(16).slice(2);
+  state.items.push({id:newId, amount:amount, memo:memo, category:category, ts:ts});
+  const ok=storageSave(); render(); rememberLastCategory(category);
+  lastAddedId=newId; document.getElementById('undoBtn').style.display='block';
+  showMsg(ok?('記録しました： '+(amount>=0?'+':'')+yen(amount)+(memo?' '+memo:'')):'記録しました（保存はできませんでした。閉じると消えます）',ok);
+  return true;
+}
 // よく使う金額のチップ（v1.9）：金額パッドの固定額（+500等）とは別に、
 // 履歴で2回以上出た金額（絶対値。＋でも－でも同じ金額として数える）を
 // 回数の多い順（同数なら直近）に最大4件、金額欄の下にチップで出す。
@@ -1427,7 +1456,7 @@ if(widgetFromLink){
   showMsg('ウィジェットから開きました。「📱 ウィジェット用ファイルを保存」をタップすると最新の合計を保存できます',true);
 }
 // expose for local verification
-window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, flipAmount, applySign, flipSign, chooseSign, normalizeAmountInput, formatAmountInput, get selectedSign(){return selectedSign;}, setAmt, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, categoryMonthEndForecast, monthEndForecast, goalPace, goalDate, budgetStatus, budgetForecast, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, repeatDraft, startRepeat, restoreDeleted, deletedLabel, updateDeleteUndo, get lastDeleted(){return lastDeleted;}, frequentRecords, buildFrequentChips, orderedCategories, buildCatChips, frequentAmounts, buildAmountChips, recentMemoRecords, memoSuggestions, buildMemoChips, rememberLastCategory, forgetLastCategory, restoreLastCategory, focusAmount, lastCategoryKey: LAST_CATEGORY_KEY, stickySummary, updateSticky, dateStrDaysAgo, updateDateQuick, setDateQuick, normalizeDraft, saveDraft, clearDraft, restoreDraft, clearInputDraft, draftKey: DRAFT_KEY, get editingId(){return editingId;}, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
+window.__setsuyaku={get state(){return state;}, get selectedCategory(){return selectedCategory;}, set selectedCategory(v){selectedCategory=v;}, parseAmount, flipAmount, applySign, flipSign, chooseSign, normalizeAmountInput, formatAmountInput, get selectedSign(){return selectedSign;}, setAmt, yen, summaryOf, stateMessage, streakDays, categoryBreakdown, currentAmt, updateSignUI, applyMeter, applySettings, switchView, widgetData, updateWidgetSavedAt, exportWidgetFile, widgetExportKey: WIDGET_EXPORT_KEY, get currentView(){return currentView;}, get viewMonth(){return viewMonth;}, shiftViewMonth, monthShortLabel, monthTotalFor, monthDiff, prevMonthOf, monthRecordCount, largestMinus, largestPlus, biggestSpendDay, biggestSaveDay, plusPace, minusPace, netPace, categoryPace, categoryMonthDiff, categoryMonthEndForecast, monthEndForecast, goalPace, goalDate, budgetStatus, budgetForecast, budgetTotal, sumBudgets, minusShare, filterHistory, sortHistory, buildHistorySignChips, repeatDraft, startRepeat, restoreDeleted, deletedLabel, updateDeleteUndo, get lastDeleted(){return lastDeleted;}, frequentRecords, buildFrequentChips, recordFrequent, orderedCategories, buildCatChips, frequentAmounts, buildAmountChips, recentMemoRecords, memoSuggestions, buildMemoChips, rememberLastCategory, forgetLastCategory, restoreLastCategory, focusAmount, lastCategoryKey: LAST_CATEGORY_KEY, stickySummary, updateSticky, dateStrDaysAgo, updateDateQuick, setDateQuick, normalizeDraft, saveDraft, clearDraft, restoreDraft, clearInputDraft, draftKey: DRAFT_KEY, get editingId(){return editingId;}, get historyQuery(){return historyQuery;}, set historyQuery(v){historyQuery=v;}, get historySign(){return historySign;}, set historySign(v){historySign=v;}, get historySort(){return historySort;}, set historySort(v){historySort=v;}, get historyLimit(){return historyLimit;}, set historyLimit(v){historyLimit=v;}, HISTORY_PAGE, get catSort(){return catSort;}, set catSort(v){catSort=v;}};
 </script>
 </body>
 </html>
